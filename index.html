@@ -1,144 +1,168 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-  <!-- Configurações básicas da página -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>José Carvalho</title>
+  <title>José &amp; Maria Ana · 04.11.2028</title>
+  <meta name="description" content="Casamento de José e Maria Ana — 4 de novembro de 2028, Ilha Terceira.">
 
-  <!-- CSS: o aspeto da página -->
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+  <!-- Tipos de letra (Google Fonts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
 
-    body {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.6;
-      color: #1f2933;
-      background: #f5f7fa;
-    }
-
-    header {
-      background: #1e3a5f;
-      color: white;
-      text-align: center;
-      padding: 60px 20px;
-    }
-
-    header h1 {
-      font-size: 2.5rem;
-    }
-
-    header p {
-      opacity: 0.85;
-      margin-top: 8px;
-    }
-
-    nav {
-      display: flex;            /* Flexbox: coloca os links lado a lado */
-      justify-content: center;
-      gap: 24px;
-      background: white;
-      padding: 14px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-    }
-
-    nav a {
-      color: #1e3a5f;
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    nav a:hover {
-      text-decoration: underline;
-    }
-
-    main {
-      max-width: 800px;
-      margin: 40px auto;
-      padding: 0 20px;
-    }
-
-    section {
-      background: white;
-      padding: 28px;
-      border-radius: 10px;
-      margin-bottom: 24px;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
-    }
-
-    section h2 {
-      color: #1e3a5f;
-      margin-bottom: 12px;
-    }
-
-    .competencias {
-      display: grid;            /* Grid: organiza os cartões em colunas */
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
-    }
-
-    .competencias div {
-      background: #e8eef5;
-      padding: 12px;
-      border-radius: 8px;
-      text-align: center;
-    }
-
-    footer {
-      text-align: center;
-      padding: 30px;
-      color: #7b8794;
-      font-size: 0.9rem;
-    }
-  </style>
+  <!-- O estilo está num ficheiro à parte, partilhado pelas duas páginas -->
+  <link rel="stylesheet" href="estilo.css">
 </head>
 
 <body>
-  <!-- HTML: a estrutura da página -->
-  <header>
-    <h1>José Carvalho</h1>
-    <p>Técnico de Informática · Açores</p>
-  </header>
 
   <nav>
-    <a href="#sobre">Sobre mim</a>
-    <a href="#competencias">Competências</a>
-    <a href="#contacto">Contacto</a>
+    <a href="#inicio">Início</a>
+    <a href="#locais">Locais</a>
+    <a href="#programa">Programa</a>
+    <a href="#fotos">Fotos</a>
   </nav>
 
-  <main>
-    <section id="sobre">
-      <h2>Sobre mim</h2>
-      <p>
-        Trabalho em gestão de infraestruturas informáticas: servidores, redes,
-        Microsoft 365 e suporte a clientes. Este é o meu primeiro site, feito
-        enquanto aprendo desenvolvimento web.
-      </p>
-    </section>
+  <!-- ================= CAPA + CONTAGEM ================= -->
+  <header class="capa" id="inicio">
+    <p class="pequeno">Vamos casar</p>
+    <h1>José <span>&amp;</span> Maria Ana</h1>
+    <div class="linha"></div>
+    <p class="data">04 · 11 · 2028</p>
+    <p class="pequeno" style="margin-top:8px">Ilha Terceira · Açores</p>
 
-    <section id="competencias">
-      <h2>Competências</h2>
-      <div class="competencias">
-        <div>Servidores</div>
-        <div>Redes</div>
-        <div>Microsoft 365</div>
-        <div>HTML &amp; CSS</div>
+    <div class="contagem" id="contagem">
+      <div><strong id="dias">--</strong><small>Dias</small></div>
+      <div><strong id="horas">--</strong><small>Horas</small></div>
+      <div><strong id="minutos">--</strong><small>Minutos</small></div>
+      <div><strong id="segundos">--</strong><small>Segundos</small></div>
+    </div>
+  </header>
+
+  <!-- ================= LOCAIS ================= -->
+  <section id="locais">
+    <h2>Cerimónia &amp; Copo-d'água</h2>
+    <div class="linha"></div>
+    <p class="subtitulo">
+      Será uma alegria partilhar este dia convosco.
+      Aqui ficam os locais onde vamos celebrar.
+    </p>
+
+    <div class="locais">
+      <div class="cartao">
+        <iframe
+          src="https://maps.google.com/maps?q=Igreja+da+Ribeirinha,+Angra+do+Hero%C3%ADsmo,+Terceira&output=embed"
+          loading="lazy" title="Mapa da Igreja da Ribeirinha"></iframe>
+        <div class="conteudo">
+          <h3>Cerimónia</h3>
+          <p class="hora">15:00</p> <!-- CONFIRMAR HORA -->
+          <p>Igreja da Ribeirinha<br>Angra do Heroísmo, Ilha Terceira</p>
+          <a class="botao" target="_blank" rel="noopener"
+             href="https://www.google.com/maps/search/?api=1&query=Igreja+da+Ribeirinha+Angra+do+Hero%C3%ADsmo+Terceira">
+            Como chegar
+          </a>
+        </div>
       </div>
-    </section>
 
-    <section id="contacto">
-      <h2>Contacto</h2>
-      <p>E-mail: <a href="mailto:o-teu-email@exemplo.pt">o-teu-email@exemplo.pt</a></p>
-    </section>
-  </main>
+      <div class="cartao">
+        <iframe
+          src="https://maps.google.com/maps?q=Quinta+do+Galo,+Ilha+Terceira&output=embed"
+          loading="lazy" title="Mapa da Quinta do Galo"></iframe>
+        <div class="conteudo">
+          <h3>Copo-d'água</h3>
+          <p class="hora">A seguir à cerimónia</p>
+          <p>Quinta do Galo<br>Ilha Terceira</p>
+          <a class="botao" target="_blank" rel="noopener"
+             href="https://www.google.com/maps/search/?api=1&query=Quinta+do+Galo+Ilha+Terceira">
+            Como chegar
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PROGRAMA ================= -->
+  <!-- As horas abaixo são um EXEMPLO — altera-as quando tiveres o programa final -->
+  <section id="programa" style="padding-top:0">
+    <h2>Programa do dia</h2>
+    <div class="linha"></div>
+    <p class="subtitulo">Sábado, 4 de novembro de 2028</p>
+
+    <ul class="programa">
+      <li>
+        <p class="hora">15:00</p>
+        <h3>Cerimónia</h3>
+        <p>Igreja da Ribeirinha</p>
+      </li>
+      <li>
+        <p class="hora">16:30</p>
+        <h3>Chegada à Quinta &amp; cocktail</h3>
+        <p>Quinta do Galo</p>
+      </li>
+      <li>
+        <p class="hora">18:30</p>
+        <h3>Jantar</h3>
+        <p>Copo-d'água</p>
+      </li>
+      <li>
+        <p class="hora">21:30</p>
+        <h3>Corte do bolo &amp; primeira dança</h3>
+      </li>
+      <li>
+        <p class="hora">22:00</p>
+        <h3>Festa</h3>
+        <p>Até o corpo aguentar!</p>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ================= FOTOS ================= -->
+  <section class="faixa-fotos" id="fotos">
+    <h2>Partilhe as suas fotos</h2>
+    <div class="linha"></div>
+    <p class="subtitulo">
+      No dia do casamento, cada mesa vai ter um código QR.
+      Basta apontar a câmara do telemóvel e enviar-nos as fotos que for tirando.
+    </p>
+    <a class="botao" href="fotos.html">Enviar fotos</a>
+  </section>
 
   <footer>
-    © 2026 José Carvalho · Feito com HTML e CSS, publicado no GitHub Pages
+    <p class="iniciais">J &amp; MA</p>
+    <p>José Gaspar Sousa Carvalho &amp; Maria Ana Fraga Ávila</p>
+    <p>04.11.2028 · Ilha Terceira</p>
   </footer>
+
+  <!-- ================= CONTAGEM DECRESCENTE (JavaScript) ================= -->
+  <script>
+    // Data e hora da cerimónia. "-01:00" é o fuso dos Açores no inverno.
+    const DATA_CASAMENTO = new Date("2028-11-04T15:00:00-01:00");
+
+    function atualizarContagem() {
+      const agora = new Date();
+      let diferenca = DATA_CASAMENTO - agora; // em milissegundos
+
+      if (diferenca <= 0) {
+        document.getElementById("contagem").innerHTML =
+          "<p style='font-size:1.3rem'>Casámos! 💍</p>";
+        clearInterval(temporizador);
+        return;
+      }
+
+      const dias = Math.floor(diferenca / 86400000);
+      const horas = Math.floor((diferenca % 86400000) / 3600000);
+      const minutos = Math.floor((diferenca % 3600000) / 60000);
+      const segundos = Math.floor((diferenca % 60000) / 1000);
+
+      document.getElementById("dias").textContent = dias;
+      document.getElementById("horas").textContent = String(horas).padStart(2, "0");
+      document.getElementById("minutos").textContent = String(minutos).padStart(2, "0");
+      document.getElementById("segundos").textContent = String(segundos).padStart(2, "0");
+    }
+
+    const temporizador = setInterval(atualizarContagem, 1000);
+    atualizarContagem();
+  </script>
 </body>
 </html>
