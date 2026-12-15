@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enviar fotos · José &amp; Maria Ana</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+
+<body>
+
+  <nav>
+    <a href="index.html">Início</a>
+    <a href="index.html#locais">Locais</a>
+    <a href="index.html#programa">Programa</a>
+  </nav>
+
+  <section class="pagina-fotos">
+    <h2>Partilhe as suas fotos</h2>
+    <div class="linha"></div>
+    <p class="subtitulo" style="margin-bottom:0">
+      Obrigado por fazer parte do nosso dia! Envie-nos as fotos e vídeos que tirar.
+    </p>
+
+    <!-- Mostra a mesa que veio no QR code (ex.: fotos.html?mesa=5) -->
+    <div class="selo-mesa" id="seloMesa" hidden></div>
+
+    <form class="formulario" id="formulario">
+
+      <!-- Só aparece se a pessoa abrir a página sem QR code -->
+      <div id="blocoEscolherMesa" hidden>
+        <label for="escolherMesa">A sua mesa</label>
+        <select id="escolherMesa"></select>
+      </div>
+
+      <label for="nome">O seu nome (opcional)</label>
+      <input type="text" id="nome" maxlength="40" placeholder="Ex.: Tia Rosa">
+
+      <label class="zona-ficheiros" for="ficheiros">
+        <span class="icone">📷</span>
+        <span id="textoFicheiros">Toque aqui para escolher fotos ou vídeos</span>
+        <input type="file" id="ficheiros" accept="image/*,video/*" multiple>
+      </label>
+
+      <button type="submit" class="botao cheio" id="botaoEnviar" disabled>Enviar</button>
+
+      <ul class="lista-envios" id="listaEnvios"></ul>
+      <div class="mensagem" id="mensagem"></div>
+    </form>
+  </section>
+
+  <footer>
+    <p class="iniciais">J &amp; MA</p>
+    <p>04.11.2028 · Ilha Terceira</p>
+  </footer>
+
+  <script>
+    // =====================================================================
+    // CONFIGURAÇÃO
+    // Cola aqui o endereço do Apps Script (termina em /exec) depois de o publicares.
+    const URL_SCRIPT = "COLAR_AQUI_O_URL_DO_APPS_SCRIPT";
+    const NUMERO_MESAS = 12;
+    const TAMANHO_MAXIMO_MB = 35; // limite por ficheiro
+    // =====================================================================
+
+    const seloMesa = document.getElementById("seloMesa");
+    const blocoEscolherMesa = document.getElementById("blocoEscolherMesa");
+    const escolherMesa = document.getElementById("escolherMesa");
+    const campoFicheiros = document.getElementById("ficheiros");
+    const textoFicheiros = document.getElementById("textoFicheiros");
+    const botaoEnviar = document.getElementById("botaoEnviar");
+    const listaEnvios = document.getElementById("listaEnvios");
+    const mensagem = document.getElementById("mensagem");
+
+    // 1) Ler a mesa do endereço (?mesa=5)
+    const parametros = new URLSearchParams(window.location.search);
+    let mesa = parseInt(parametros.get("mesa"), 10);
+
+    if (mesa >= 1 && mesa <= NUMERO_MESAS) {
+      seloMesa.textContent = "Mesa " + mesa;
+      seloMesa.hidden = false;
+    } else {
+      // Sem QR code: mostrar uma lista para escolher a mesa
+      mesa = null;
+      blocoEscolherMesa.hidden = false;
+      escolherMesa.innerHTML = '<option value="">Escolha a mesa…</option>';
+      for (let i = 1; i <= NUMERO_MESAS; i++) {
+        escolherMesa.innerHTML += `<option value="${i}">Mesa ${i}</option>`;
+      }
+      escolherMesa.addEventListener("change", atualizarBotao);
+    }
+
+    // 2) Quando escolhe ficheiros, mostrar quantos
+    campoFicheiros.addEventListener("change", () => {
+      const n = campoFicheiros.files.length;
+      textoFicheiros.textContent = n === 0
+        ? "Toque aqui para escolher fotos ou vídeos"
+        : n + (n === 1 ? " ficheiro escolhido" : " ficheiros escolhidos");
+      atualizarBotao();
+    });
+
+    function mesaEscolhida() {
+      return mesa || parseInt(escolherMesa.value, 10) || null;
+    }
+
+    function atualizarBotao() {
+      botaoEnviar.disabled = !(campoFicheiros.files.length > 0 && mesaEscolhida());
+    }
+
+    function mostrarMensagem(texto, tipo) {
+      mensagem.textContent = texto;
+      mensagem.className = "mensagem visivel " + tipo;
+    }
+
+    // Converte um ficheiro para texto base64 (o formato que o Apps Script recebe)
+    function lerComoBase64(ficheiro) {
+      return new Promise((resolver, rejeitar) => {
+        const leitor = new FileReader();
+        leitor.onload = () => resolver(leitor.result.split(",")[1]);
+        leitor.onerror = () => rejeitar(leitor.error);
+        leitor.readAsDataURL(ficheiro);
+      });
+    }
+
+    // Envia um ficheiro para o Apps Script
+    async function enviarFicheiro(ficheiro, mesaAtual, nome) {
+      const dados = await lerComoBase64(ficheiro);
+      const resposta = await fetch(URL_SCRIPT, {
+        method: "POST",
+        // Sem cabeçalhos extra: assim o browser envia como texto simples e o Google aceita
+        body: JSON.stringify({
+          mesa: mesaAtual,
+          nome: nome,
+          nomeFicheiro: ficheiro.name,
+          tipo: ficheiro.type || "application/octet-stream",
+          dados: dados
+        })
+      });
+      const resultado = await resposta.json();
+      if (!resultado.ok) throw new Error(resultado.erro || "Erro desconhecido");
+    }
+
+    // 3) Enviar tudo, um ficheiro de cada vez
+    document.getElementById("formulario").addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+
+      if (URL_SCRIPT.startsWith("COLAR")) {
+        mostrarMensagem("O envio de fotos ainda não está configurado.", "aviso");
+        return;
+      }
+
+      const mesaAtual = mesaEscolhida();
+      const nome = document.getElementById("nome").value.trim();
+      const ficheiros = Array.from(campoFicheiros.files);
+
+      botaoEnviar.disabled = true;
+      botaoEnviar.textContent = "A enviar…";
+      mensagem.className = "mensagem";
+      listaEnvios.innerHTML = "";
+
+      let enviados = 0;
+      for (const ficheiro of ficheiros) {
+        const linha = document.createElement("li");
+        linha.innerHTML = `<span class="nome"></span><span class="espera">A enviar…</span>`;
+        linha.querySelector(".nome").textContent = ficheiro.name;
+        listaEnvios.appendChild(linha);
+        const estado = linha.lastElementChild;
+
+        if (ficheiro.size > TAMANHO_MAXIMO_MB * 1024 * 1024) {
+          estado.textContent = "Demasiado grande";
+          estado.className = "erro";
+          continue;
+        }
+
+        try {
+          await enviarFicheiro(ficheiro, mesaAtual, nome);
+          estado.textContent = "✓ Enviado";
+          estado.className = "ok";
+          enviados++;
+        } catch (erro) {
+          console.error(erro);
+          estado.textContent = "Falhou";
+          estado.className = "erro";
+        }
+      }
+
+      if (enviados === ficheiros.length) {
+        mostrarMensagem("Obrigado! As suas fotos chegaram até nós. 💛", "sucesso");
+      } else {
+        mostrarMensagem(
+          `Foram enviados ${enviados} de ${ficheiros.length}. Tente de novo os que falharam.`,
+          "aviso"
+        );
+      }
+
+      // Preparar para um novo envio
+      campoFicheiros.value = "";
+      textoFicheiros.textContent = "Toque aqui para escolher mais fotos ou vídeos";
+      botaoEnviar.textContent = "Enviar";
+      atualizarBotao();
+    });
+  </script>
+</body>
+</html>
